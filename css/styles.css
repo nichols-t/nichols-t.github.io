@@ -103,6 +103,20 @@ header a:visited,
     text-decoration: unset;
 }
 
+a {
+    color: var(--color-accent);
+}
+
+a:has(h2) {
+    text-decoration: unset;
+}
+
+section a:hover, section a:active,
+.project-preview a:hover, .project-preview a:active {
+    outline: 4px solid var(--color-neutral);
+}
+
+
 #homepage-container {
     display: grid;
     grid-template-columns: 5fr 3fr;
@@ -230,10 +244,10 @@ article h2 {
     text-align: center;
 }
 
-/* TODO: See if CSS auto grid can replace the breakpoints here */
+/* 768 is breakpoint for 1 and 1024 is breakpoint for 2 */
 #artscrafts-grid-container {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(min(4, round(down, calc(100vw/20rem))), 1fr);
     margin-top: 1rem;
     padding-left: 1rem;
     padding-right: 1rem;
@@ -249,10 +263,6 @@ article h2 {
 }
 
 @media screen and (max-width: 768px) {
-    #artscrafts-grid-container {
-        grid-template-columns: 1fr;
-    }
-
     #homepage-container {
         grid-template-columns: 1fr;
     }
@@ -266,15 +276,10 @@ article h2 {
         margin-top: 0;
         margin-left: 0;
         text-align: center;
-
     }
 }
 
 @media screen and (min-width: 768px) and (max-width: 1024px) {
-    #artscrafts-grid-container {
-        grid-template-columns: 1fr 1fr;
-    }
-
     header {
         grid-template-columns: 1fr;
     }
@@ -346,6 +351,7 @@ figure img {
 /* TODO this should be considered temporary until I figure out
 how I'm actually going to do projects and stuff */
 .project-preview {
+    min-width: 300px;
     min-height: 40vh;
     border-style: solid;
     border-width: 2px;
@@ -360,6 +366,12 @@ how I'm actually going to do projects and stuff */
 
 .project-preview:nth-of-type(odd) {
     background-color: var(--color-primary);
+}
+
+.project-preview h2 {
+    margin: 1rem;
+    padding: 0.25rem;
+    background-color: var(--color-white);
 }
 
 .project-preview p {

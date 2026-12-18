@@ -2,7 +2,7 @@
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 TEMPLATES="$SCRIPT_DIR/../_template"
-CONTENT="$SCRIPT_DIR/../_content"
+CONTENTS_DIR="$SCRIPT_DIR/../_content"
 
 function template() {
     cat "$TEMPLATES/$1"
@@ -14,17 +14,107 @@ HEAD="$(template head.html)"
 HEADER="$(template header.html)"
 FOOTER="$(template footer.html)"
 
-# CONTENT: Add new pages here.
+# PAGES: Add new pages here. Folders for sub-pages are handled below.
 declare -a PAGES=(
     "index.html"
     "about.html"
     "arts-and-crafts.html"
     "writings.html"
 )
+# CONTENT: Sub-pages with articles, etc.
+declare -a CONTENT_TYPE_DIRS=(
+    arts-and-crafts
+    writings
+)
+
+function get_content_title() {
+    local content="$1"
+    head -n5 $content | grep "title:" | sed "s/title://"
+}
+
+function get_content_summary() {
+    local content="$1"
+    head -n5 $content | grep "summary:" | sed "s/summary://"
+}
+
+function make_arts_summary() {
+    local link_target="$1"
+    local title="$2"
+    local summary="$3"
+    # TODO: Should maybe have an optional preview image here
+    read -r -d '' this_summary << EOM
+<div class="project-preview">
+    <a href=content/$link_target><h2>$title</h2></a>
+    <p>$summary</p>
+</div>
+EOM
+
+    echo "$this_summary"
+}
+
+function make_writing_summary() {
+    local link_target="$1"
+    local title="$2"
+    local summary="$3"
+    read -r -d '' this_summary << EOM
+<section>
+    <a href=content/$link_target><h2>$title</h2></a>
+    <p>$summary</p>
+</section>
+EOM
+
+    echo "$this_summary"
+}
+
+function make_content_summary() {
+    # Content type which we use to decide where to read files/where links point
+    local CONTENT_TYPE="$1"
+    # Determines how to produce an HTML snippet for the summary entry for this content
+    # page on its content type's main page (i.e. article title/summary)
+    local make_summary_fn="$2"
+    local content_folder="$CONTENTS_DIR/$CONTENT_TYPE"
+    local contents=""
+    for content in "$content_folder"/*; do 
+        if [ -f "$content" ]; then
+            # Read title and summary for the link blurb on the main page
+            local title="$(get_content_title $content)"
+            local summary="$(get_content_summary $content)"
+            read -r -d '' contents << EOM
+$contents
+$($make_summary_fn "$CONTENT_TYPE"/$(basename "$content") "$title" "$summary")
+EOM
+        fi 
+    done
+
+    echo "$contents"
+}
+
+# Fill out env vars in the given page template
+function subsitute() {
+    local template="$1"
+    local final="$2"
+    HEAD="$HEAD" \
+    HEADER="$HEADER" \
+    FOOTER="$FOOTER" \
+    WRITINGS_DIRECTORY="$(make_content_summary writings make_writing_summary)" \
+    ARTS_DIRECTORY="$(make_content_summary arts-and-crafts make_arts_summary)" \
+    envsubst -i "$template" -o "$final"
+
+}
 
 for page in "${PAGES[@]}"; do
-    HEAD=$HEAD \
-    HEADER=$HEADER \
-    FOOTER=$FOOTER \
-    envsubst -i "$CONTENT/$page" -o "$page"
+    subsitute "$CONTENTS_DIR/$page" "$page"
+done
+
+for content_type in "${CONTENT_TYPE_DIRS[@]}"; do
+    content_folder="$CONTENTS_DIR/$content_type"
+
+    rm -rf content/"$content_type"
+    mkdir content/"$content_type"
+    for content in "$content_folder"/*; do
+        if [ -f "$content" ]; then            
+            CONTENT_IN_GRID="$(cat "$content")" \
+                subsitute "$TEMPLATES"/content.html content/"$content_type"/"$(basename "$content")"
+        fi
+    done
 done
