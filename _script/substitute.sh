@@ -14,6 +14,12 @@ HEAD="$(template head.html)"
 HEADER="$(template header.html)"
 FOOTER="$(template footer.html)"
 
+# FRONTMATTER: Properties to use for content pages to display a preview on the
+# main pages
+FRONTMATTER_TITLE="title:"
+FRONTMATTER_SUMMARY="summary:"
+FRONTMATTER_IMAGE="image:"
+
 # PAGES: Add new pages here. Folders for sub-pages are handled below.
 declare -a PAGES=(
     "index.html"
@@ -27,25 +33,25 @@ declare -a CONTENT_TYPE_DIRS=(
     writings
 )
 
-function get_content_title() {
+function get_frontmatter() {
     local content="$1"
-    head -n5 $content | grep "title:" | sed "s/title://"
-}
-
-function get_content_summary() {
-    local content="$1"
-    head -n5 $content | grep "summary:" | sed "s/summary://"
+    local key="$2"
+    head -n5 $content | grep "$key" | sed "s/$key//"
 }
 
 function make_arts_summary() {
     local link_target="$1"
-    local title="$2"
-    local summary="$3"
+    local content="$2"
+    local title="$(get_frontmatter "$content" $FRONTMATTER_TITLE)"
+    local summary="$(get_frontmatter "$content" "$FRONTMATTER_SUMMARY")"
+    local image="$(get_frontmatter "$content" "$FRONTMATTER_IMAGE")"
+
     # TODO: Should maybe have an optional preview image here
     read -r -d '' this_summary << EOM
 <div class="project-preview">
     <a href=content/$link_target><h2>$title</h2></a>
     <p>$summary</p>
+    ${image:+<picture><img src="$image"/></picture>}
 </div>
 EOM
 
@@ -54,8 +60,10 @@ EOM
 
 function make_writing_summary() {
     local link_target="$1"
-    local title="$2"
-    local summary="$3"
+    local content="$2"
+    local title="$(get_frontmatter "$content" "$FRONTMATTER_TITLE")"
+    local summary="$(get_frontmatter "$content" "$FRONTMATTER_SUMMARY")"
+
     read -r -d '' this_summary << EOM
 <section>
     <a href=content/$link_target><h2>$title</h2></a>
@@ -76,12 +84,9 @@ function make_content_summary() {
     local contents=""
     for content in "$content_folder"/*; do 
         if [ -f "$content" ]; then
-            # Read title and summary for the link blurb on the main page
-            local title="$(get_content_title $content)"
-            local summary="$(get_content_summary $content)"
             read -r -d '' contents << EOM
 $contents
-$($make_summary_fn "$CONTENT_TYPE"/$(basename "$content") "$title" "$summary")
+$($make_summary_fn "$CONTENT_TYPE"/$(basename "$content") "$content")
 EOM
         fi 
     done

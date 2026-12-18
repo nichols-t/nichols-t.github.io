@@ -113,7 +113,7 @@ a:has(h2) {
 
 section a:hover, section a:active,
 .project-preview a:hover, .project-preview a:active {
-    outline: 4px solid var(--color-neutral);
+    outline: 2px solid var(--color-neutral);
 }
 
 
@@ -358,6 +358,7 @@ how I'm actually going to do projects and stuff */
     border-color: var(--border-color);
     margin: 1rem;
     box-shadow: 10px 10px var(--box-shadow-neutral-color);
+    place-items: center;
 }
 
 .project-preview:nth-of-type(even) {
@@ -379,6 +380,14 @@ how I'm actually going to do projects and stuff */
     padding: 0.25rem;
     background-color: var(--color-white);
 }
+
+.project-preview img {
+    max-width: 90%;
+    max-height: 90%;
+    margin: 1rem;
+    border: 2px solid var(--border-color);
+}
+
 
 aside {
     background-color: var(--color-primary-40p);
