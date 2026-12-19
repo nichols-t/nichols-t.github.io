@@ -218,7 +218,8 @@ nav ul li a {
 article,
 section {
     /* Layout */
-    /* display: grid;
+    /*
+     display: grid;
     place-items: center; */
     max-width: 1024px;
     margin-left: auto;
@@ -242,6 +243,12 @@ section {
 
 article h2 {
     text-align: center;
+}
+
+article picture img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto
 }
 
 /* 768 is breakpoint for 1 and 1024 is breakpoint for 2 */
@@ -381,7 +388,8 @@ how I'm actually going to do projects and stuff */
     background-color: var(--color-white);
 }
 
-.project-preview img {
+.project-preview img,
+article img {
     max-width: 90%;
     max-height: 90%;
     margin: 1rem;

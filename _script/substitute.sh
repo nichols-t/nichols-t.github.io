@@ -46,11 +46,10 @@ function make_arts_summary() {
     local summary="$(get_frontmatter "$content" "$FRONTMATTER_SUMMARY")"
     local image="$(get_frontmatter "$content" "$FRONTMATTER_IMAGE")"
 
-    # TODO: Should maybe have an optional preview image here
     read -r -d '' this_summary << EOM
 <div class="project-preview">
     <a href=content/$link_target><h2>$title</h2></a>
-    <p>$summary</p>
+    ${summary:+<p>$summary</p>}
     ${image:+<picture><img src="$image"></picture>}
 </div>
 EOM
@@ -119,6 +118,7 @@ for content_type in "${CONTENT_TYPE_DIRS[@]}"; do
     for content in "$content_folder"/*; do
         if [ -f "$content" ]; then            
             CONTENT_IN_GRID="$(cat "$content")" \
+            TITLE="$(get_frontmatter "$content" $FRONTMATTER_TITLE)" \
                 subsitute "$TEMPLATES"/content.html content/"$content_type"/"$(basename "$content")"
         fi
     done
