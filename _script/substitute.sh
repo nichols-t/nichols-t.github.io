@@ -51,7 +51,7 @@ function make_arts_summary() {
 <div class="project-preview">
     <a href=content/$link_target><h2>$title</h2></a>
     <p>$summary</p>
-    ${image:+<picture><img src="$image"/></picture>}
+    ${image:+<picture><img src="$image"></picture>}
 </div>
 EOM
 
